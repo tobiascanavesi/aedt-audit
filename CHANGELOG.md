@@ -11,6 +11,13 @@ All notable changes to this project are documented here. The format follows
   the command line on an applicant export and explain the tables. Documentation
   only; no change to the package.
 
+### Changed
+- Web app: the result is stated in a callout above the report; download formats
+  are grouped under one primary action; charts stay legible on phones (they
+  scroll sideways instead of shrinking) and wide tables show a scroll shadow;
+  keyboard focus moves to each step as it appears; date fields use date
+  pickers; small text meets WCAG AA contrast. No change to the package.
+
 ## [0.3.0] - 2026-10-02
 
 ### Fixed

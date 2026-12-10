@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <style>
 :root{color-scheme:light dark;
-  --paper:#f9f9f7;--panel:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#898781;--rule:#e1e0d9;
+  --paper:#f9f9f7;--panel:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a65;--rule:#e1e0d9;
   --accent:#2a78d6;--accent-deep:#1c5cab;--on-accent:#fff;--alert:#d03b3b;--alert-bg:rgba(208,59,59,.08);
   --ok:#0ca30c;--focus:#2a78d6}
 @media (prefers-color-scheme:dark){:root{--paper:#0d0d0d;--panel:#1a1a19;--ink:#fff;--ink-2:#c3c2b7;
@@ -26,7 +26,9 @@ header.top{display:flex;justify-content:space-between;align-items:baseline;paddi
 .brand{font-weight:600;letter-spacing:-.01em}
 .brand small{color:var(--ink-2);font-weight:400;margin-left:8px}
 header.top a{color:var(--ink-2);text-decoration:none}
+header.top a{white-space:nowrap}
 header.top a:hover{text-decoration:underline}
+@media (max-width:560px){.brand small{display:none}}
 .hero{padding:56px 0 28px}
 h1{font-size:clamp(30px,5vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 18px;font-weight:650;max-width:14em}
 h1 .quiet{display:block;color:var(--ink-2);font-weight:500;font-size:.62em;letter-spacing:0;margin-top:14px;line-height:1.3}
@@ -52,8 +54,9 @@ section.done h2 .num{background:var(--ink);color:var(--paper)}
   cursor:pointer;transition:border-color .15s,background .15s}
 .drop.over,.drop:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
 .drop p{margin:0}
+section.done .drop{padding:18px 24px}
+section.done .drop .hint{display:none}
 .drop .hint{color:var(--ink-2);font-size:14px;margin-top:8px}
-.drop:disabled,.drop[aria-disabled="true"]{opacity:.55;cursor:progress}
 button.link{background:none;border:0;padding:0;color:var(--accent-deep);text-decoration:underline;cursor:pointer}
 .alt{color:var(--ink-2);font-size:14px;margin:12px 0 0}
 .fileinfo{margin-top:14px;font-size:14px;color:var(--ink-2)}
@@ -84,10 +87,31 @@ button.ghost,a.ghost{background:var(--panel);color:var(--ink);border:1px solid v
 .error[hidden]{display:none}
 .error strong{display:block;margin-bottom:2px}
 .report-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-.downloads{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.report-bar h2{margin:0}
+h2:focus{outline:none}
+.verdict{margin:0 0 16px;padding:12px 14px;border:1px solid var(--rule);border-left:3px solid var(--ink-3);
+  border-radius:0 8px 8px 0;background:var(--panel)}
+.verdict.flagged{border-color:transparent;border-left-color:var(--alert);background:var(--alert-bg)}
+.verdict strong{display:block}
+.verdict span{color:var(--ink-2);font-size:14px}
+.downloads{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.formats{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline;font-size:14px;color:var(--ink-2);margin-bottom:20px}
+.formats a{color:var(--accent-deep)}
+#dl-csvs{display:contents}
 .note{color:var(--ink-2);font-size:14px}
 #report{margin:0 -20px}
 #report .aedt-report{padding-top:4px;padding-bottom:8px}
+/* Wide tables scroll sideways; the edge shadows show there is more to see. */
+#report .aedt-report .tbl{background:
+  linear-gradient(to right,var(--surface,var(--panel)) 30%,transparent) left/40px 100% no-repeat local,
+  linear-gradient(to left,var(--surface,var(--panel)) 30%,transparent) right/40px 100% no-repeat local,
+  radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.18),transparent) left/12px 100% no-repeat scroll,
+  radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.18),transparent) right/12px 100% no-repeat scroll}
+/* On a phone the charts would shrink until the labels are unreadable: keep them legible and let them scroll. */
+@media (max-width:700px){
+  #report .aedt-report figure{overflow-x:auto}
+  #report .aedt-report svg{width:auto;min-width:620px}
+}
 footer{border-top:1px solid var(--rule);margin-top:40px;padding:22px 0 40px;color:var(--ink-2);font-size:13px}
 footer p{margin:0 0 6px;max-width:60em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -115,8 +139,8 @@ footer p{margin:0 0 6px;max-width:60em}
 
   <section class="step" id="step-file">
     <h2><span class="num">1</span>Your data</h2>
-    <div class="drop" id="drop" role="button" tabindex="0" aria-describedby="drop-hint">
-      <p><strong>Drop a .csv or .xlsx file here</strong>, or <button class="link" id="pick" type="button">choose a file</button>.</p>
+    <div class="drop" id="drop">
+      <p><strong>Drop a .csv or .xlsx file here</strong>, or <button class="link" id="pick" type="button" aria-describedby="drop-hint">choose a file</button>.</p>
       <p class="hint" id="drop-hint">One row per person. Columns for sex, race/ethnicity, and either a yes/no decision
         or a score. Names are not needed and are best left out.</p>
       <input type="file" id="file" accept=".csv,.xlsx,.xlsm,text/csv" class="sr" tabindex="-1">
@@ -127,7 +151,7 @@ footer p{margin:0 0 6px;max-width:60em}
   </section>
 
   <section class="step" id="step-columns" hidden>
-    <h2><span class="num">2</span>Which column is which</h2>
+    <h2 id="h-columns" tabindex="-1"><span class="num">2</span>Which column is which</h2>
     <p class="note" style="margin:-6px 0 16px">We guessed from the column names. Check each one.</p>
     <div class="grid">
       <label class="field">Sex<select id="col-sex"></select><span class="guess" id="g-sex"></span></label>
@@ -150,8 +174,8 @@ footer p{margin:0 0 6px;max-width:60em}
       <div class="grid">
         <label class="field">Tool name<input id="m-tool" placeholder="resume-screener"></label>
         <label class="field">Tool version<input id="m-version" placeholder="2.3.1"></label>
-        <label class="field">Data from<input id="m-start" placeholder="2025-01-01"></label>
-        <label class="field">Data to<input id="m-end" placeholder="2025-12-31"></label>
+        <label class="field">Data from<input id="m-start" type="date"></label>
+        <label class="field">Data to<input id="m-end" type="date"></label>
         <label class="field">Prepared by<input id="m-by"></label>
         <label class="field">Notes<input id="m-notes"></label>
       </div>
@@ -163,7 +187,6 @@ footer p{margin:0 0 6px;max-width:60em}
       (people still in process, for example). The report will say how many were left out.</label>
     <div class="actions">
       <button class="primary" id="run" type="button">Run the audit</button>
-      <span class="note" id="run-note"></span>
     </div>
     <div class="error" id="error" hidden role="alert"></div>
   </section>
@@ -172,16 +195,18 @@ footer p{margin:0 0 6px;max-width:60em}
 <div class="wrap wide">
   <section class="step" id="step-report" hidden>
     <div class="report-bar">
-      <h2><span class="num">3</span>Your report</h2>
-      <div class="downloads">
-        <a class="primary" id="dl-html" download="bias_audit.html">Download the report</a>
-        <button class="ghost" id="print" type="button">Print or save as PDF</button>
-        <a class="ghost" id="dl-json" download="bias_audit.json">JSON</a>
-        <a class="ghost" id="dl-md" download="bias_audit.md">Markdown</a>
-        <span id="dl-csvs"></span>
-        <button class="link" id="again" type="button">Start over</button>
-      </div>
+      <h2 id="h-report" tabindex="-1"><span class="num">3</span>Your report</h2>
+      <button class="link" id="again" type="button">Start over</button>
     </div>
+    <div class="verdict" id="verdict" role="status"></div>
+    <div class="downloads">
+      <a class="primary" id="dl-html" download="bias_audit.html">Download the report</a>
+      <button class="ghost" id="print" type="button">Print or save as PDF</button>
+    </div>
+    <p class="formats"><span>Other formats:</span>
+      <a id="dl-json" download="bias_audit.json">JSON</a>
+      <a id="dl-md" download="bias_audit.md">Markdown</a>
+      <span id="dl-csvs"></span></p>
     <p class="note" id="report-note" hidden></p>
     <div id="report"></div>
   </section>
@@ -198,6 +223,8 @@ footer p{margin:0 0 6px;max-width:60em}
   </footer>
 </div>
 
+<noscript><div class="wrap"><p class="error"><strong>This page needs JavaScript.</strong>
+  The analysis runs in your browser, so it cannot work with scripts turned off.</p></div></noscript>
 <script src="https://cdn.jsdelivr.net/pyodide/v314.0.7/full/pyodide.js"></script>
 <script>
 "use strict";
@@ -343,7 +370,6 @@ let pendingAction = null;
 const drop = $("drop"), fileInput = $("file");
 $("pick").addEventListener("click", (ev) => { ev.stopPropagation(); fileInput.click(); });
 drop.addEventListener("click", () => fileInput.click());
-drop.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); fileInput.click(); } });
 ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", (ev) => { const f = ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) useFile(f); });
@@ -402,7 +428,7 @@ function afterLoad(info, label) {
   $("step-report").hidden = true;
   $("error").hidden = true;
   $("f-drop").hidden = true; $("opt-drop").checked = false;
-  $("step-columns").scrollIntoView({ behavior: "smooth", block: "start" });
+  reveal($("step-columns"), $("h-columns"));
 }
 
 // ---------- step 2: columns ----------
@@ -486,7 +512,7 @@ async function runAudit() {
   if (new Set(chosen).size !== chosen.length) problems.push("different columns for each role (one column is used twice)");
   if (problems.length) { showError("Before running, choose " + problems.join(", ") + ".", ""); return; }
 
-  $("run").disabled = true; $("run-note").textContent = "Computing…";
+  $("run").disabled = true; $("run").textContent = "Computing…";
   await new Promise((r) => setTimeout(r, 30));
   try {
     const out = JSON.parse(pyodide.globals.get("run")(JSON.stringify(opts)));
@@ -503,7 +529,7 @@ async function runAudit() {
       showError("The audit could not be computed.", msg);
     }
   } finally {
-    $("run").disabled = false; $("run-note").textContent = "";
+    $("run").disabled = false; $("run").textContent = "Run the audit";
   }
 }
 
@@ -511,7 +537,7 @@ function showError(title, detail) {
   const err = $("error");
   err.innerHTML = "<strong>" + escapeHtml(title) + "</strong>" + (detail ? escapeHtml(detail) : "");
   err.hidden = false;
-  err.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  err.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
 }
 
 // ---------- step 3: report ----------
@@ -533,23 +559,29 @@ function showReport(out, opts) {
   const csvs = $("dl-csvs"); csvs.innerHTML = "";
   for (const [name, text] of Object.entries(out.csvs)) {
     const a = document.createElement("a");
-    a.className = "ghost"; a.href = blobUrl(text, "text/csv;charset=utf-8"); a.download = name;
-    a.textContent = "CSV: " + name.replace(/^(ll144|lifecycle)_(selection|scoring)_/, "").replace(/\.csv$/, "").replace("_", "/");
+    a.href = blobUrl(text, "text/csv;charset=utf-8"); a.download = name;
+    a.textContent = "CSV " + name.replace(/^(ll144|lifecycle)_(selection|scoring)_/, "").replace(/\.csv$/, "").replace("_", "/");
     csvs.appendChild(a);
   }
   const notes = [];
   if (out.dropped) notes.push(out.dropped.toLocaleString() + " rows with no recorded " + (opts.kind === "outcome" ? "decision" : "score") + " were left out, and the report says so.");
   if (out.no_period) notes.push(out.no_period.toLocaleString() + " rows with no audit period were left out, and the report says so.");
   if (out.order) notes.push("Periods ordered by " + out.order + ": " + out.periods.join(", ") + (out.order === "chronological" ? "." : ". If that is not the real order, sort the file by period first."));
-  notes.push(out.kind === "lifecycle"
-    ? (out.flagged ? out.flagged + " grouping-period(s) are flagged for review." : "No period is flagged for review.")
-    : (out.flagged ? out.flagged + " benchmarked categor" + (out.flagged === 1 ? "y falls" : "ies fall") + " below the four-fifths line." : "No benchmarked category falls below the four-fifths line."));
+  const headline = out.kind === "lifecycle"
+    ? (out.flagged ? out.flagged + " grouping-period" + (out.flagged === 1 ? " is" : "s are") + " flagged for review." : "No period is flagged for review.")
+    : (out.flagged ? out.flagged + " benchmarked categor" + (out.flagged === 1 ? "y falls" : "ies fall") + " below the four-fifths line." : "No benchmarked category falls below the four-fifths line.");
+  const reading = out.flagged
+    ? "That is evidence of adverse impact, not a verdict. The tables below show which groups and by how much."
+    : "Local Law 144 sets no pass line, so this is not a clearance. Read the impact ratios below.";
+  const verdict = $("verdict");
+  verdict.classList.toggle("flagged", !!out.flagged);
+  verdict.innerHTML = "<strong>" + escapeHtml(headline) + "</strong><span>" + escapeHtml(reading) + "</span>";
   $("report-note").textContent = notes.join(" ");
-  $("report-note").hidden = false;
+  $("report-note").hidden = !notes.length;
   $("report").innerHTML = out.fragment;
   $("step-columns").classList.add("done");
   $("step-report").hidden = false;
-  $("step-report").scrollIntoView({ behavior: "smooth", block: "start" });
+  reveal($("step-report"), $("h-report"));
 }
 $("print").addEventListener("click", () => {
   if (!lastHtml) return;
@@ -562,10 +594,18 @@ $("again").addEventListener("click", () => {
   $("step-report").hidden = true; $("step-columns").hidden = true;
   $("step-file").classList.remove("done"); $("step-columns").classList.remove("done");
   $("fileinfo").hidden = true; $("report").innerHTML = "";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: scrollBehavior() });
 });
 
 // ---------- helpers ----------
+function scrollBehavior() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+// Scroll a newly shown step into view and move keyboard and screen-reader focus to its heading.
+function reveal(section, heading) {
+  section.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  heading.focus({ preventScroll: true });
+}
 function pyMessage(e) {
   const text = (e && e.message) ? e.message : String(e);
   const lines = text.trim().split("\n").filter(Boolean);
