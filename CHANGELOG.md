@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Agent skill (`skills/aedt-audit/SKILL.md`): instructions for AI agents to run
+  the command line on an applicant export and explain the tables. Documentation
+  only; no change to the package.
+
 ## [0.3.0] - 2026-10-02
 
 ### Fixed
