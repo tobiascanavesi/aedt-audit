@@ -39,6 +39,7 @@ after that your browser keeps a copy. You can also save the page
 - [No coding? Use the web app](#no-coding-use-the-web-app)
 - [Installation](#installation)
 - [Command line](#command-line)
+- [Use it from an AI agent (skill)](#use-it-from-an-ai-agent-skill)
 - [A complete example](#a-complete-example)
   - [1. The input: what your data must look like](#1-the-input-what-your-data-must-look-like)
   - [2. Run the audit](#2-run-the-audit)
@@ -83,6 +84,23 @@ or **`--fail-on-review`** (lifecycle) to use the command as a CI gate: it exits
 with status **3** when a benchmarked category is below the four-fifths line (or a
 period is flagged for review), **1** on an input error, **0** otherwise.
 `aedt-audit --help` lists every option.
+
+## Use it from an AI agent (skill)
+
+[`skills/aedt-audit/SKILL.md`](skills/aedt-audit/SKILL.md) is an
+[Agent Skill](https://agentskills.io) that teaches an AI agent to run this
+package on an applicant export: check the columns, choose selection-rate or
+scoring-rate mode, run the command line, and explain the tables with the same
+limits stated in [Scope](#scope--what-this-is-and-is-not). It is free, under the
+same Apache-2.0 license, and works with agents that read the `SKILL.md` format.
+
+- **Claude Code and similar agents:** copy the `skills/aedt-audit/` folder into
+  your skills directory (for Claude Code, `~/.claude/skills/` or a project's
+  `.claude/skills/`).
+- **Claude apps:** zip the `aedt-audit` folder and upload it as a skill.
+
+The skill only gives the agent instructions; every number still comes from this
+package.
 
 ## A complete example
 
