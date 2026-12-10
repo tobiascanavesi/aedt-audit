@@ -51,6 +51,10 @@ columns, and confirm:
 - **Text outcomes need recoding.** Values such as `Rejected - Resume Review`
   or `Offer Extended` must be mapped to yes/no first. State the mapping you
   used and get it confirmed.
+- **Statuses with no decision.** `Withdrawn`, `In Progress`, `On Hold` and
+  similar are neither selected nor rejected by the tool. Do not map them to
+  "no" on your own. Ask whether they count as assessed; if not, leave the
+  outcome blank so they are reported as left out.
 - **Missing demographics** are fine. The tool reports them as an `unknown`
   row.
 - **Missing outcomes** stop the run. Tell the person how many rows are
@@ -63,6 +67,11 @@ Point this out and normalize only with the person's agreement.
 
 If the file holds names, emails or resumes, the tool ignores them. Do not
 copy those columns into any output.
+
+When the data needs deduplicating, recoding or normalizing, never edit the
+person's file. Write a cleaned copy that keeps only the sex, race/ethnicity
+and outcome or score columns (plus the period column for lifecycle runs),
+run the tool on that copy, and list every change you made in your answer.
 
 ## 3. Run it
 
@@ -123,7 +132,9 @@ flags.
 - **`excluded`**: the group is under 2% of the sample and may be left out of
   the benchmark. The row is still shown and the exclusion must be disclosed.
 - **`unknown`**: people with no reported demographics. Disclosed, never used
-  as the benchmark, and its ratio can exceed 1.0.
+  as the benchmark, and its ratio can exceed 1.0. The row can still carry a
+  four-fifths flag; report it, and say that it describes missing data rather
+  than a demographic group.
 - **Intersectional table**: always read it. A tool can look acceptable by sex
   and by race separately and still show large gaps for specific combinations.
 
@@ -134,8 +145,10 @@ With `--significance`:
   be chance.
 - **`significant_2sd`**: the group is two or more standard deviations below
   the benchmark.
-- **`small_sample`**: fewer than 30 people in the two groups compared. Treat
-  both the flag and the test as fragile.
+- **`small_sample`**: fewer than 30 people in the category and its benchmark
+  combined. Treat both the flag and the test as fragile. A category of a
+  handful of people compared with a large benchmark is not marked, so check
+  `n` yourself before leaning on any row.
 - **`selections_to_four_fifths`**: how many more selections would have put
   the group on the 0.8 line. Use it to express the gap in people.
 
